@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "agpial.keyair",
+  "name": "Key Air",
+  "version": "1.0.0",
+  "author": "agpial",
+  "description": "Open the Key Air light controls",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "barWidget": {
+    "displayName": "Key Air",
+    "description": "Open the Key Air light controls",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

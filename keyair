@@ -1,0 +1,67 @@
+#!/usr/bin/python3 -I
+"""Key Air desktop entry. Use the distribution's Qt and Python."""
+from pathlib import Path
+import argparse
+import json
+import os
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from PyQt6.QtCore import QCoreApplication, QTimer, QUrl
+from PyQt6.QtGui import QGuiApplication, QIcon
+from PyQt6.QtQml import QQmlApplicationEngine
+from PyQt6.QtQuick import QQuickWindow
+from PyQt6.QtQuickControls2 import QQuickStyle
+from appearance import Appearance
+from controller import Controller
+
+
+def status():
+    app = QCoreApplication([sys.argv[0]])
+    controller = Controller()
+    def report():
+        if controller.ready:
+            controller.changed.disconnect(report)
+            print(json.dumps({"name": controller.light.name, "address": controller.light.address,
+                              **controller.values}))
+            app.exit(0)
+        elif controller.scanner is None and controller.reply is None:
+            controller.changed.disconnect(report)
+            print(controller.status, file=sys.stderr)
+            app.exit(1)
+    controller.changed.connect(report)
+    QTimer.singleShot(0, controller.discover)
+    QTimer.singleShot(26000, lambda: app.exit(1))
+    return app.exec()
+
+
+def gui():
+    app = QGuiApplication([sys.argv[0]])
+    app.setApplicationName("Key Air")
+    app.setDesktopFileName("keyair")
+    icon = QIcon(str(ROOT / "share/keyair.svg"))
+    app.setWindowIcon(icon)
+    QQuickStyle.setStyle("Material")
+    controller, look = Controller(), Appearance()
+    engine = QQmlApplicationEngine()
+    engine.setInitialProperties({"panel": controller, "look": look})
+    engine.load(QUrl.fromLocalFile(str(ROOT / "src/Main.qml")))
+    if not engine.rootObjects():
+        return 1
+    window: QQuickWindow = engine.rootObjects()[0]
+    controller.discover()
+    screenshot = os.environ.get("OMARCHY_LOOK_SCREENSHOT")
+    if screenshot:
+        def capture():
+            app.exit(0 if window.grabWindow().save(screenshot) else 1)
+        QTimer.singleShot(int(os.environ.get("OMARCHY_LOOK_DELAY_MS", "2000")), capture)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Control an Elgato Key Light on the local network.")
+    parser.add_argument("--status", action="store_true", help="read the first discovered light and exit")
+    args = parser.parse_args()
+    sys.exit(status() if args.status else gui())

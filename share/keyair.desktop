@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Key Air
+Comment=Control Elgato Key Light power, brightness and color temperature
+Exec=keyair
+Icon=keyair
+Terminal=false
+Categories=Utility;
+Keywords=Elgato;lamp;brightness;lighting;
