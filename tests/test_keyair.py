@@ -136,6 +136,15 @@ class KeyAirTests(unittest.TestCase):
         engine.load(QUrl.fromLocalFile(str(ROOT / "src/Main.qml")))
         window = engine.rootObjects()[0]
         QTest.qWait(80)
+        # Discovery can supply the real, longer header after the window opens.
+        device = Light("Elgato Key Light Air D001", self.d.host, self.d.address, self.d.port)
+        self.c.light = device
+        self.c.devices = [device]
+        self.c.devicesChanged.emit()
+        QTest.qWait(80)
+        controls = window.findChild(QQuickItem, "controls")
+        self.assertAlmostEqual(window.height(), controls.height() + 2 * controls.y(), delta=1)
+        self.assertFalse(window.findChild(QQuickItem, "deviceName").property("truncated"))
         self.assertEqual(self.server.writes, [])
         for name, expected in (("brightnessSlider", "brightness"),
                                ("temperatureSlider", "temperature"), ("power", "on")):

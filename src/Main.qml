@@ -12,7 +12,13 @@ ApplicationWindow {
     readonly property color dim: Qt.alpha(ink, 0.76)
     readonly property color line: Qt.alpha(ink, 0.22)
     visible: true; title: "Key Air"
-    width: 490; height: 410; minimumWidth: 360; minimumHeight: 380
+    readonly property int inset: 12
+    minimumWidth: Math.ceil(Math.min(460, controls.implicitWidth) + 2 * inset)
+    maximumWidth: minimumWidth
+    width: minimumWidth
+    minimumHeight: Math.ceil(controls.implicitHeight + 2 * inset)
+    maximumHeight: minimumHeight
+    height: minimumHeight
     color: colors.background
     Material.theme: look.darkMode ? Material.Dark : Material.Light
     Material.accent: colors.accent
@@ -25,9 +31,11 @@ ApplicationWindow {
     Shortcut { sequences: [StandardKey.Quit]; onActivated: Qt.quit() }
 
     ColumnLayout {
-        anchors.centerIn: parent
-        width: Math.min(640, win.width - 40)
-        spacing: 16
+        id: controls
+        objectName: "controls"
+        x: win.inset; y: win.inset
+        width: parent.width - 2 * win.inset
+        spacing: 8
         RowLayout {
             Layout.fillWidth: true; spacing: 12
             Image {
@@ -38,11 +46,12 @@ ApplicationWindow {
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 1
                 Label {
+                    objectName: "deviceName"
                     Layout.fillWidth: true
                     visible: panel.names.length <= 1
                     text: panel.names.length ? panel.names[0] : qsTr("Key Air")
                     elide: Text.ElideRight; textFormat: Text.PlainText
-                    font.pixelSize: win.width < 420 ? 16 : 19; font.weight: Font.DemiBold; color: win.ink
+                    font.pixelSize: 17; font.weight: Font.DemiBold; color: win.ink
                 }
                 ComboBox {
                     visible: panel.names.length > 1
@@ -64,11 +73,14 @@ ApplicationWindow {
             }
         }
         Rectangle {
-            Layout.fillWidth: true; implicitHeight: content.implicitHeight + 36
+            readonly property int padding: 14
+            Layout.fillWidth: true
+            implicitWidth: content.implicitWidth + 2 * padding
+            implicitHeight: content.implicitHeight + 2 * padding
             color: win.colors.lighter_background; radius: 10
             border.color: Qt.alpha(win.ink, 0.12)
             ColumnLayout {
-                id: content; anchors.fill: parent; anchors.margins: 18; spacing: 15
+                id: content; anchors.fill: parent; anchors.margins: parent.padding; spacing: 9
                 RowLayout {
                     Layout.fillWidth: true
                     Label { text: qsTr("Power"); color: win.ink; font.pixelSize: 17; font.weight: Font.DemiBold }

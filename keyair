@@ -21,6 +21,7 @@ from controller import Controller
 def status():
     app = QCoreApplication([sys.argv[0]])
     controller = Controller()
+    app.aboutToQuit.connect(controller.close)
     def report():
         if controller.ready:
             controller.changed.disconnect(report)
@@ -45,6 +46,7 @@ def gui():
     app.setWindowIcon(icon)
     QQuickStyle.setStyle("Material")
     controller, look = Controller(), Appearance()
+    app.aboutToQuit.connect(controller.close)
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"panel": controller, "look": look})
     engine.load(QUrl.fromLocalFile(str(ROOT / "src/Main.qml")))

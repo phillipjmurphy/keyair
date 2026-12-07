@@ -30,6 +30,8 @@ ln -s "$PWD/share/keyair.svg" ~/.local/share/icons/hicolor/scalable/apps/keyair.
 update-desktop-database ~/.local/share/applications
 ```
 
+The window sizes itself to its controls. On Omarchy, add `o.window("^keyair$", { float = true, center = true })` to `~/.config/hypr/hyprland.lua` to open it centered and floating.
+
 On Omarchy, enable the optional bar button from the checkout with the commands below.
 
 ```sh

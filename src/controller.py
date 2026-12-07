@@ -69,6 +69,17 @@ class Controller(QObject):
         else:
             self.watch.stop()
 
+    def close(self):
+        self.watch.stop()
+        self.debounce.stop()
+        scan, self.scanner = self.scanner, None
+        if scan is not None and scan.state() != QProcess.ProcessState.NotRunning:
+            scan.kill()
+            scan.waitForFinished(1000)
+        reply, self.reply = self.reply, None
+        if reply is not None:
+            reply.abort()
+
     @pyqtSlot()
     def sync(self):
         if self.reply is not None or self.pending or self.scanner is not None:
@@ -89,7 +100,7 @@ class Controller(QObject):
         self.scanner = scan
         output = bytearray()
         def receive():
-            if len(output) <= 131072:
+            if scan is self.scanner and len(output) <= 131072:
                 output.extend(bytes(scan.readAllStandardOutput()))
                 if len(output) > 131072:
                     scan.kill()

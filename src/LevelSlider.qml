@@ -34,6 +34,7 @@ ColumnLayout {
         id: slider
         objectName: row.objectName + "Slider"
         Layout.fillWidth: true
+        implicitWidth: 272
         implicitHeight: 32
         enabled: row.connected
         opacity: enabled ? 1 : 0.4
